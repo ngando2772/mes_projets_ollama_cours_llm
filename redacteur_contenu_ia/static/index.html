@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Blog & Content Writer</title>
+  <style>
+    :root {
+      /* Thème clair */
+      --primary: #004aad;
+      --secondary: #ffb400;
+      --background: #f4f6f8;
+      --text: #333;
+      --card-bg: #fff;
+      --border: #ddd;
+    }
+
+    body.dark-mode {
+      /* Thème sombre façon ChatGPT */
+      --primary: #10a37f;       /* Vert ChatGPT */
+      --secondary: #1a1a1a;
+      --background: #0c0c0c;
+      --text: #e0e0e0;
+      --card-bg: #1e1e1e;
+      --border: #333;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--background);
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: background 0.3s ease;
+    }
+
+    header img {
+      height: 40px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: var(--card-bg);
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    h2 {
+      margin-top: 30px;
+      color: var(--primary);
+    }
+
+    input, select, button, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+      background: var(--card-bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    textarea {
+      height: 300px;
+      resize: none;
+      font-family: "Segoe UI", monospace;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #888;
+    }
+
+    .loader {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .lang-switch, .theme-switch {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .lang-switch button, .theme-switch button {
+      width: auto;
+      margin: 5px;
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 20px;
+      background: #eee;
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    body.dark-mode .lang-switch button, 
+    body.dark-mode .theme-switch button {
+      background: #333;
+      color: #fff;
+    }
+
+    .lang-switch button:hover, .theme-switch button:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <!--<img src="logo.png" alt="Logo Entreprise">-->
+    <h1 id="title">AI Blog & Content Writer</h1>
+    <div class="theme-switch">
+      <button onclick="toggleTheme()">🌙 Mode sombre</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <input type="text" id="sujet" placeholder="Entrez un sujet (ex. : L’IA dans le marketing)">
+    
+    <select id="style">
+      <option value="professional">Professionnel</option>
+      <option value="casual">Décontracté</option>
+      <option value="technical">Technique</option>
+      <option value="storytelling">Narratif</option>
+    </select>
+    
+    <button onclick="generateContent()" id="generateBtn">Générer le contenu</button>
+    
+    <div class="loader" id="loader"></div>
+    <div class="status" id="status"></div>
+    
+    <h2 id="generatedTitle">Contenu généré :</h2>
+    <textarea id="output" readonly></textarea>
+    
+    <div class="lang-switch">
+      <button onclick="switchLanguage('fr')">🇫🇷 Français</button>
+      <button onclick="switchLanguage('en')">🇬🇧 English</button>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = "fr";
+
+    const translations = {
+      fr: {
+        title: "AI Blog & Content Writer",
+        sujetPlaceholder: "Entrez un sujet (ex. : L’IA dans le marketing)",
+        generateBtn: "Générer le contenu",
+        generatedTitle: "Contenu généré :",
+        emptyWarning: "⚠️ Veuillez entrer un sujet avant de générer du contenu.",
+        loading: "Génération du contenu en cours...",
+        success: "✅ Contenu généré avec succès.",
+        errorPrefix: "❌ Erreur : "
+      },
+      en: {
+        title: "AI Blog & Content Writer",
+        sujetPlaceholder: "Enter a topic (e.g., AI in marketing)",
+        generateBtn: "Generate Content",
+        generatedTitle: "Generated Content:",
+        emptyWarning: "⚠️ Please enter a topic before generating content.",
+        loading: "Generating content...",
+        success: "✅ Content generated successfully.",
+        errorPrefix: "❌ Error: "
+      }
+    };
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+      document.getElementById("title").textContent = t.title;
+      document.getElementById("sujet").placeholder = t.sujetPlaceholder;
+      document.getElementById("generateBtn").textContent = t.generateBtn;
+      document.getElementById("generatedTitle").textContent = t.generatedTitle;
+      document.getElementById("status").textContent = "";
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark-mode");
+    }
+
+    async function generateContent() {
+      const sujet = document.getElementById("sujet").value.trim();
+      const style = document.getElementById("style").value;
+      const outputArea = document.getElementById("output");
+      const status = document.getElementById("status");
+      const loader = document.getElementById("loader");
+      const t = translations[currentLang];
+
+      if (!sujet) {
+        status.textContent = t.emptyWarning;
+        return;
+      }
+
+      status.textContent = t.loading;
+      loader.style.display = "block";
+      outputArea.value = "";
+
+      try {
+        const formData = new FormData();
+        formData.append("sujet", sujet);
+        formData.append("style", style);
+
+        const response = await fetch("/generate", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+        outputArea.value = data.content || "No content generated.";
+        status.textContent = t.success;
+      } catch (error) {
+        status.textContent = t.errorPrefix + error.message;
+      } finally {
+        loader.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+</html>

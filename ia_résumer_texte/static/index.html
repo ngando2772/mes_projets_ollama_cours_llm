@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Résumé IA</title>
+  <style>
+    :root {
+      --primary: #0078d7;
+      --secondary: #005fa3;
+      --bg-light: #f4f6f8;
+      --bg-dark: #1e1e1e;
+      --text-light: #333;
+      --text-dark: #f4f4f4;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.dark {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    .container {
+      margin-top: 50px;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      width: 90%;
+      max-width: 700px;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    body.dark .container {
+      background: #2a2a2a;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 160px;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      resize: vertical;
+      font-size: 15px;
+      transition: border-color 0.3s;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px 25px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: var(--secondary);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .loader {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 15px auto;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f9fafb;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      min-height: 80px;
+      white-space: pre-wrap;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    body.dark .result {
+      background: #333;
+      border-color: #555;
+    }
+
+    .error {
+      color: red;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .toggle-mode {
+      margin-top: 15px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Résumé de texte par IA</h1>
+    <textarea id="inputText" placeholder="Collez votre texte ici..."></textarea>
+    <div class="actions">
+      <button onclick="summarizeText()">Résumer</button>
+      <button onclick="copySummary()">Copier le résumé</button>
+    </div>
+    <div class="loader" id="loader"></div>
+    <div class="result" id="summaryResult">Le résumé apparaîtra ici...</div>
+    <div class="error" id="errorMsg"></div>
+    <div class="toggle-mode" onclick="toggleMode()">🌙 Basculer mode sombre</div>
+  </div>
+
+  <script>
+    async function summarizeText() {
+      const text = document.getElementById('inputText').value.trim();
+      const loader = document.getElementById('loader');
+      const result = document.getElementById('summaryResult');
+      const errorMsg = document.getElementById('errorMsg');
+
+      result.textContent = "";
+      errorMsg.textContent = "";
+      
+      if (!text) {
+        errorMsg.textContent = "⚠️ Veuillez entrer un texte à résumer.";
+        return;
+      }
+
+      loader.style.display = "block";
+
+      try {
+        const response = await fetch("/resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text })
+        });
+
+        loader.style.display = "none";
+
+        if (!response.ok) {
+          throw new Error("Erreur serveur");
+        }
+
+        const data = await response.json();
+        result.textContent = data.summary || "Résumé non disponible.";
+      } catch (error) {
+        loader.style.display = "none";
+        errorMsg.textContent = "❌ Erreur: " + error.message;
+      }
+    }
+
+    function copySummary() {
+      const summary = document.getElementById('summaryResult').textContent;
+      if (summary && summary !== "Le résumé apparaîtra ici...") {
+        navigator.clipboard.writeText(summary);
+        alert("Résumé copié dans le presse-papiers !");
+      } else {
+        alert("Aucun résumé à copier.");
+      }
+    }
+
+    function toggleMode() {
+      document.body.classList.toggle("dark");
+    }
+  </script>
+</body>
+</html>
